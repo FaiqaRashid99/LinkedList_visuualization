@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Singly Linked List: Dry Run Visualizer</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef1f7; --panel:#ffffff; --soft:#f3f5fb; --ink:#14203a; --muted:#5a6580; --line:#d3daea;
+  --accent:#3346c9; --pt:#ffffff;
+  --sorted:#17925a; --sorted-bg:#d9f3e6; --sorted-ink:#0d6d43;
+  --key:#d08a00;   --key-bg:#ffefc2;   --key-ink:#8a5600;
+  --cmp:#2a63d8;   --cmp-bg:#d8e6ff;   --cmp-ink:#1c4bb0;
+  --swap:#cf2e6a;  --swap-bg:#ffdbe8;  --swap-ink:#b01f55;
+  --code-bg:#162038; --code-ink:#e6ebf7; --code-mute:#7f8db3; --code-line:#25324f;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1324; --panel:#161e35; --soft:#1b2440; --ink:#e7ecf8; --muted:#9aa6c4; --line:#2c3758;
+    --accent:#8b9bff; --pt:#0d1324;
+    --sorted:#4fd19a; --sorted-bg:rgba(79,209,154,.18); --sorted-ink:#6fe3b0;
+    --key:#ffc247;   --key-bg:rgba(255,194,71,.18);   --key-ink:#ffcf6b;
+    --cmp:#7aa7ff;   --cmp-bg:rgba(122,167,255,.2);   --cmp-ink:#9dbfff;
+    --swap:#ff7aa8;  --swap-bg:rgba(255,122,168,.2);  --swap-ink:#ff9ec0;
+    --code-bg:#0a0f1e; --code-line:#1a2440;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1324; --panel:#161e35; --soft:#1b2440; --ink:#e7ecf8; --muted:#9aa6c4; --line:#2c3758;
+  --accent:#8b9bff; --pt:#0d1324;
+  --sorted:#4fd19a; --sorted-bg:rgba(79,209,154,.18); --sorted-ink:#6fe3b0;
+  --key:#ffc247;   --key-bg:rgba(255,194,71,.18);   --key-ink:#ffcf6b;
+  --cmp:#7aa7ff;   --cmp-bg:rgba(122,167,255,.2);   --cmp-ink:#9dbfff;
+  --swap:#ff7aa8;  --swap-bg:rgba(255,122,168,.2);  --swap-ink:#ff9ec0;
+  --code-bg:#0a0f1e; --code-line:#1a2440;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+.app{display:flex;flex-direction:column;height:100vh;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  font-family:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  font-size:1rem;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+code{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.88em;background:var(--soft);
+  border:1px solid var(--line);border-radius:.35rem;padding:.05rem .35rem}
+
+/* ---------- header ---------- */
+.top{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;padding:.55rem 1.25rem .35rem}
+.top h1{margin:0;font-size:1.4rem;letter-spacing:-.01em;line-height:1.15}
+.top .sub{margin:.1rem 0 0;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin-left:auto}
+.tab{display:flex;align-items:center;gap:.55rem;font-weight:700;padding:.4rem .95rem .4rem .5rem;border-radius:.75rem;
+  border:2px solid var(--line);background:var(--panel);cursor:pointer}
+.tab .n{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:.45rem;background:var(--soft);
+  border:1px solid var(--line);font-size:.9rem}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tab[aria-selected="true"] .n{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.tools{display:flex;gap:.4rem}
+.mini{border:2px solid var(--line);background:var(--panel);border-radius:.6rem;padding:.35rem .7rem;cursor:pointer;font-weight:700}
+
+/* ---------- data bar ---------- */
+.databar{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;padding:.15rem 1.25rem .55rem}
+.databar .lbl{font-weight:700;margin-right:.15rem}
+.databar input{border:2px solid var(--line);background:var(--panel);border-radius:.6rem;padding:.25rem .7rem;
+  font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.9rem}
+#listIn{width:11rem}
+.pnum{width:5.5rem}
+.chip{border:2px solid var(--line);background:var(--panel);border-radius:2rem;padding:.28rem .9rem;cursor:pointer;
+  font-size:.92rem;font-weight:700;white-space:nowrap}
+.chip.primary{border-color:var(--accent);background:var(--accent);color:var(--pt)}
+.err{color:var(--swap-ink);font-size:.9rem}
+.note{color:var(--muted);font-size:.9rem;font-style:italic}
+
+/* ---------- main grid ---------- */
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,.95fr) minmax(0,1.5fr);gap:1rem;padding:.1rem 1.25rem .8rem}
+.codePane{background:var(--code-bg);color:var(--code-ink);border-radius:.9rem;overflow:hidden;display:flex;flex-direction:column;min-height:0;min-width:0}
+.codeHead{flex:none;padding:.55rem 1rem;border-bottom:1px solid var(--code-line);font-size:.88rem;color:var(--code-mute)}
+#code{overflow:auto;padding:.4rem 0 .8rem;position:relative;flex:1;min-height:0;scroll-behavior:smooth}
+.ln{display:flex;align-items:flex-start;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.87rem;line-height:1.62;
+  padding-right:.8rem;border-left:5px solid transparent}
+.ln .tx{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.ln .no{flex:none;width:2.5rem;text-align:right;padding-right:.8rem;color:var(--code-mute);user-select:none}
+.ln.on{background:rgba(255,196,60,.2);border-left-color:var(--key)}
+.ln.on .no{color:#ffd36b}
+.kw{color:#ff9db8}.ty{color:#c7abff}.st{color:#a6e3b1}.nu{color:#9fd3ff}.cm{color:var(--code-mute);font-style:italic}
+
+/* ---------- stage ---------- */
+.stage{display:flex;flex-direction:column;gap:.75rem;min-width:0;min-height:0;overflow-y:auto;padding:.1rem .4rem .5rem 0}
+.stage>*{flex:none}
+.say{position:sticky;top:0;z-index:5;background:var(--panel);border:2px solid var(--line);border-radius:.9rem;padding:.7rem 1.1rem;font-size:1.22rem;line-height:1.45;
+  min-height:6rem;display:flex;align-items:center;box-shadow:0 6px 10px -6px rgba(0,0,0,.18)}
+.say>div{width:100%}
+.say b{font-weight:700}
+.say .k{color:var(--key-ink)}.say .s{color:var(--sorted-ink)}.say .c{color:var(--cmp-ink)}.say .w{color:var(--swap-ink)}
+.say.ask{border-style:dashed;border-color:var(--accent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:.9rem;padding:.7rem .8rem .8rem;min-width:0}
+.cardHead{font-size:.9rem;color:var(--muted);margin:0 0 .5rem}
+
+/* newly-created node card */
+.newCard{border:2px dashed var(--key);background:var(--key-bg);border-radius:.7rem;padding:.55rem .8rem;
+  display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:.7rem}
+.newCard .lbl{font-weight:700;color:var(--key-ink);font-size:.92rem}
+
+/* the list itself */
+.llwrap{overflow-x:auto;padding:.3rem .1rem .4rem}
+.llrow{display:flex;align-items:flex-start;gap:.15rem;min-height:6.4rem}
+.node{display:flex;flex-direction:column;align-items:center;flex:none;position:relative}
+.headtag{min-height:1.5rem;display:flex;align-items:center;justify-content:center}
+.ptrTags{display:flex;flex-wrap:wrap;gap:.2rem;justify-content:center;min-height:1.5rem;max-width:6.5rem}
+.pt{font-size:.74rem;font-weight:700;padding:.06rem .5rem;border-radius:.5rem;background:var(--ink);color:var(--bg);white-space:nowrap}
+.pt.head{background:var(--accent);color:var(--pt)}
+.nbox{display:flex;border:2.5px solid var(--line);border-radius:.65rem;background:var(--panel);
+  transition:background .25s,border-color .25s,opacity .25s;margin-top:.15rem}
+.nbox .v{width:3rem;height:2.9rem;display:flex;align-items:center;justify-content:center;
+  font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-weight:700;font-size:1.15rem}
+.nbox .nx{width:1.5rem;border-left:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1rem}
+.node.new .nbox{border-color:var(--key);background:var(--key-bg)}
+.node.new .nbox{animation:pop .4s ease}
+.node.cmp .nbox{border-color:var(--cmp);background:var(--cmp-bg)}
+.node.found .nbox{border-color:var(--sorted);background:var(--sorted-bg)}
+.node.target .nbox{border-color:var(--swap);background:var(--swap-bg)}
+.node.removed .nbox{border-color:var(--swap);background:var(--swap-bg);opacity:.42}
+.node.removed .v{text-decoration:line-through}
+.nlbl{font-size:.72rem;color:var(--swap-ink);font-weight:700;margin-top:.2rem}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.14)}100%{transform:scale(1)}}
+.arrow{align-self:flex-end;margin-bottom:1.05rem;font-size:1.3rem;color:var(--muted);flex:none}
+.nullbox{flex:none;display:flex;flex-direction:column;align-items:center}
+.nullbox .nb{width:3.6rem;height:2.9rem;margin-top:.15rem;border:2.5px dashed var(--line);border-radius:.65rem;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);
+  font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-weight:700;font-size:.92rem}
+.emptyNote{color:var(--muted);padding:.3rem .1rem;font-size:.95rem}
+
+.legend{display:flex;flex-wrap:wrap;gap:.2rem 1rem;margin:.5rem .1rem 0;font-size:.86rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.legend i{display:inline-block;width:1rem;height:1rem;border-radius:.3rem;border:2.5px solid var(--line)}
+.legend i.new{border-color:var(--key);background:var(--key-bg)}
+.legend i.cmp{border-color:var(--cmp);background:var(--cmp-bg)}
+.legend i.found{border-color:var(--sorted);background:var(--sorted-bg)}
+.legend i.target{border-color:var(--swap);background:var(--swap-bg)}
+
+.info{display:flex;flex-wrap:wrap;gap:.5rem .6rem;align-items:center}
+.var{background:var(--panel);border:2px solid var(--line);border-radius:.6rem;padding:.2rem .65rem;
+  font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.96rem}
+.var b{color:var(--muted);font-weight:600}
+.var.chg{border-color:var(--key);background:var(--key-bg)}
+.stats{margin-left:auto;display:flex;gap:.6rem;flex-wrap:wrap}
+.stat{font-size:.94rem;color:var(--muted)}
+.stat b{color:var(--ink);font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:1.04rem}
+
+.console{margin:0;font-family:'JetBrains Mono',ui-monospace,Consolas,monospace;font-size:.9rem;line-height:1.6;background:var(--soft);
+  border:2px solid var(--line);border-radius:.6rem;padding:.4rem .8rem;min-height:3.4rem;max-height:9rem;overflow:auto;white-space:pre-wrap}
+.console div.new{background:var(--key-bg);border-radius:.3rem}
+
+/* ---------- controls ---------- */
+.controls{flex:none;background:var(--panel);border-top:2px solid var(--line);
+  padding:.55rem 1.25rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center}
+.btns{display:flex;gap:.5rem}
+.btn{font-weight:700;font-size:1.02rem;padding:.5rem 1.05rem;border-radius:.7rem;border:2px solid var(--ink);background:var(--panel);cursor:pointer;min-width:5.2rem}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--pt)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.scrub{flex:1;min-width:11rem;display:flex;align-items:center;gap:.7rem}
+.scrub input[type=range]{flex:1;accent-color:var(--accent);height:1.6rem}
+.stepinfo{font-weight:700;white-space:nowrap;font-size:.98rem}
+.opt{display:flex;align-items:center;gap:.4rem;font-size:.95rem}
+.opt select{border:2px solid var(--line);background:var(--panel);border-radius:.5rem;padding:.25rem .4rem}
+.opt input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--accent)}
+.hint{color:var(--muted);font-size:.85rem}
+
+@media (max-width:980px){
+  .app{display:block;height:auto}
+  .grid{display:block}
+  .codePane{max-height:44vh;margin-bottom:1rem}
+  .stage{overflow:visible;padding-right:0}
+  .say{min-height:5.5rem}
+  .controls{position:sticky;bottom:0;z-index:10;padding-bottom:calc(.55rem + env(safe-area-inset-bottom,0px))}
+  .scrub{flex-basis:100%;order:5;flex-wrap:wrap;row-gap:.3rem}
+  .scrub input[type=range]{flex-basis:100%}
+  .stepinfo{white-space:normal}
+}
+@media (prefers-reduced-motion:reduce){
+  .nbox{transition:none}
+  .pop,.node.new .nbox{animation:none}
+  #code{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+  <div>
+    <h1>Singly Linked List, one step at a time</h1>
+    <p class="sub">Dry run of the C++ program from the lab manual</p>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Choose an operation" id="tabs"></nav>
+  <div class="tools">
+    <button class="mini" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="mini" id="bigger" aria-label="Bigger text">A+</button>
+    <button class="mini" id="theme" aria-label="Switch light or dark theme">Light / Dark</button>
+  </div>
+</header>
+
+<div class="databar" id="databar">
+  <span class="lbl">List</span>
+  <input id="listIn" type="text" inputmode="numeric" aria-label="Starting list, numbers separated by spaces">
+  <span id="paramWrap" style="display:contents"></span>
+  <button class="chip primary" id="run">Run</button>
+  <button class="chip" id="rand">Random list</button>
+  <span class="err" id="err" role="status"></span>
+  <span class="note" id="fixedNote" hidden>This tab replays the exact <code>main()</code> from the manual, so the list and value boxes are ignored.</span>
+</div>
+
+<main class="grid">
+  <section class="codePane" aria-label="C++ code">
+    <div class="codeHead" id="codeHead"></div>
+    <div id="code"></div>
+  </section>
+
+  <section class="stage" id="stage">
+    <div class="say" id="say" aria-live="polite"></div>
+
+    <div class="card">
+      <div id="newCard"></div>
+      <div class="llwrap"><div class="llrow" id="llrow"></div></div>
+      <div class="legend" id="legend">
+        <span><i class="new"></i>New / just changed</span>
+        <span><i class="cmp"></i>Being compared</span>
+        <span><i class="found"></i>Found</span>
+        <span><i class="target"></i>About to be removed</span>
+      </div>
+    </div>
+
+    <div class="info">
+      <div id="vars" class="info"></div>
+      <div class="stats" id="stats"></div>
+    </div>
+
+    <div class="card">
+      <p class="cardHead" style="margin-left:0">Program output (what <code>cout</code> prints)</p>
+      <div class="console" id="console"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="controls">
+  <div class="btns">
+    <button class="btn" id="restart">Restart</button>
+    <button class="btn" id="back">Back</button>
+    <button class="btn primary" id="play">Play</button>
+    <button class="btn primary" id="next">Next step</button>
+  </div>
+  <div class="scrub">
+    <input type="range" id="scrub" min="0" max="0" value="0" aria-label="Jump to a step">
+    <span class="stepinfo" id="stepinfo"></span>
+  </div>
+  <label class="opt">Speed
+    <select id="speed"><option value="0">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select>
+  </label>
+  <label class="opt" title="Highlights the next line first and hides the result until you press Next">
+    <input type="checkbox" id="predict"> Predict first
+  </label>
+  <span class="hint">Keys: ← back, → next, Space play</span>
+</footer>
+</div>
+
+<script>
+/*<GEN>*/
+const K=x=>`<b class="k">${x}</b>`,S=x=>`<b class="s">${x}</b>`,C=x=>`<b class="c">${x}</b>`,W=x=>`<b class="w">${x}</b>`,
+      CD=x=>`<code>${x}</code>`,B=x=>`<b>${x}</b>`;
+
+function parseCode(src){
+  const lines=src.replace(/^\n/,'').split('\n'), ids={};
+  const out=lines.map((t,i)=>{const m=t.match(/\s*\/\/#([\w]+)\s*$/);if(m){t=t.slice(0,m.index);(ids[m[1]]=ids[m[1]]||[]).push(i);}return t.replace(/\s+$/,'');});
+  return {lines:out,ids};
+}
+
+/* ---------------- C++ source snippets, one per operation ---------------- */
+const CODE={};
+CODE.begin=`
+void insertAtBeginning(int value) {
+    Node* newNode = new Node();   // step 1: create a new node on the heap  //#new
+    newNode->data = value;        // step 2: store the value in it  //#data
+    newNode->next = head;         // step 3: point new node's 'next' to old head  //#next
+    head = newNode;               // step 4: update head to be the new node  //#headset
+}`;
+CODE.end=`
+void insertAtEnd(int value) {
+    Node* newNode = new Node();  //#new
+    newNode->data = value;  //#data
+    newNode->next = nullptr;      // this will be the last node, so next = nullptr  //#nullnext
+
+    // Case 1: list is empty -> new node becomes the head
+    if (head == nullptr) {  //#checkEmpty
+        head = newNode;  //#emptyHead
+        return;  //#emptyRet
+    }
+
+    // Case 2: list is not empty -> walk to the last node
+    Node* temp = head;  //#tempHead
+    while (temp->next != nullptr) {   // keep moving until 'next' is nullptr  //#while
+        temp = temp->next;  //#advance
+    }
+    temp->next = newNode;             // attach new node after the last node  //#attach
+}`;
+CODE.pos=`
+void insertAtPosition(int value, int position) {
+    if (position <= 1 || head == nullptr) {  //#check
+        insertAtBeginning(value);  //#callBegin
+        return;  //#ret1
+    }
+
+    Node* newNode = new Node();  //#new
+    newNode->data = value;  //#data
+
+    Node* temp = head;  //#tempHead
+    // Move to the node just BEFORE the desired position
+    for (int i = 1; i < position - 1 && temp->next != nullptr; i++) {  //#for
+        temp = temp->next;  //#advance
+    }
+
+    newNode->next = temp->next;   // new node points to what used to come next  //#newnext
+    temp->next = newNode;         // previous node now points to the new node  //#attach
+}`;
+CODE.del=`
+void deleteByValue(int value) {
+    if (head == nullptr) {         // empty list, nothing to delete  //#checkEmpty
+        cout << "List is empty!" << endl;  //#emptyMsg
+        return;  //#emptyRet
+    }
+
+    // Case 1: the node to delete is the head itself
+    if (head->data == value) {  //#checkHead
+        Node* temp = head;  //#saveHead
+        head = head->next;   // move head forward  //#advHead
+        delete temp;         // free the old head's memory  //#delHead
+        return;  //#retHead
+    }
+
+    // Case 2: search for the node BEFORE the one we want to delete
+    Node* current = head;  //#curHead
+    while (current->next != nullptr && current->next->data != value) {  //#while
+        current = current->next;  //#advance
+    }
+
+    // If we found it, current->next is the node to delete
+    if (current->next != nullptr) {  //#found
+        Node* temp = current->next;  //#saveTemp
+        current->next = temp->next;  // skip over the node to be deleted  //#skip
+        delete temp;                 // free its memory  //#del
+    } else {
+        cout << "Value not found in the list!" << endl;  //#notfound
+    }
+}`;
+CODE.search=`
+bool search(int value) {
+    Node* temp = head;  //#init
+    while (temp != nullptr) {  //#while
+        if (temp->data == value) {  //#cmp
+            return true;    // found it!  //#found
+        }
+        temp = temp->next;  // move to next node  //#advance
+    }
+    return false;   // reached the end without finding it  //#notfound
+}`;
+
+/* full program used by the "Full Program" tab, tags namespaced by prefix */
+CODE.full=`
+struct Node {
+    int data;      // value stored in the node
+    Node* next;    // pointer to the next node
+};
+
+Node* head = nullptr;
+
+void insertAtBeginning(int value) {
+    Node* newNode = new Node();  //#b_new
+    newNode->data = value;  //#b_data
+    newNode->next = head;  //#b_next
+    head = newNode;  //#b_headset
+}
+
+void insertAtEnd(int value) {
+    Node* newNode = new Node();  //#e_new
+    newNode->data = value;  //#e_data
+    newNode->next = nullptr;  //#e_nullnext
+
+    if (head == nullptr) {  //#e_checkEmpty
+        head = newNode;  //#e_emptyHead
+        return;  //#e_emptyRet
+    }
+
+    Node* temp = head;  //#e_tempHead
+    while (temp->next != nullptr) {  //#e_while
+        temp = temp->next;  //#e_advance
+    }
+    temp->next = newNode;  //#e_attach
+}
+
+void insertAtPosition(int value, int position) {
+    if (position <= 1 || head == nullptr) {  //#p_check
+        insertAtBeginning(value);  //#p_callBegin
+        return;  //#p_ret1
+    }
+
+    Node* newNode = new Node();  //#p_new
+    newNode->data = value;  //#p_data
+
+    Node* temp = head;  //#p_tempHead
+    for (int i = 1; i < position - 1 && temp->next != nullptr; i++) {  //#p_for
+        temp = temp->next;  //#p_advance
+    }
+
+    newNode->next = temp->next;  //#p_newnext
+    temp->next = newNode;  //#p_attach
+}
+
+void deleteByValue(int value) {
+    if (head == nullptr) {  //#d_checkEmpty
+        cout << "List is empty!" << endl;  //#d_emptyMsg
+        return;  //#d_emptyRet
+    }
+
+    if (head->data == value) {  //#d_checkHead
+        Node* temp = head;  //#d_saveHead
+        head = head->next;  //#d_advHead
+        delete temp;  //#d_delHead
+        return;  //#d_retHead
+    }
+
+    Node* current = head;  //#d_curHead
+    while (current->next != nullptr && current->next->data != value) {  //#d_while
+        current = current->next;  //#d_advance
+    }
+
+    if (current->next != nullptr) {  //#d_found
+        Node* temp = current->next;  //#d_saveTemp
+        current->next = temp->next;  //#d_skip
+        delete temp;  //#d_del
+    } else {
+        cout << "Value not found in the list!" << endl;  //#d_notfound
+    }
+}
+
+bool search(int value) {
+    Node* temp = head;  //#s_init
+    while (temp != nullptr) {  //#s_while
+        if (temp->data == value) {  //#s_cmp
+            return true;  //#s_found
+        }
+        temp = temp->next;  //#s_advance
+    }
+    return false;  //#s_notfound
+}
+
+int countNodes() {
+    int count = 0;  //#c_init
+    Node* temp = head;  //#c_temp
+    while (temp != nullptr) {  //#c_while
+        count++;  //#c_inc
+        temp = temp->next;  //#c_advance
+    }
+    return count;  //#c_return
+}
+
+void display() {
+    if (head == nullptr) {  //#disp_check
+        cout << "List is empty!" << endl;  //#disp_empty
+        return;  //#disp_ret
+    }
+
+    Node* temp = head;  //#disp_temp
+    cout << "List: ";  //#disp_lead
+    while (temp != nullptr) {  //#disp_while
+        cout << temp->data;  //#disp_print
+        if (temp->next != nullptr) cout << " -> ";  //#disp_arrow
+        temp = temp->next;  //#disp_advance
+    }
+    cout << " -> NULL" << endl;  //#disp_end
+}
+
+int main() {
+    insertAtEnd(10);  //#main_end10
+    insertAtEnd(20);  //#main_end20
+    insertAtEnd(30);  //#main_end30
+    display();  //#main_disp1
+
+    insertAtBeginning(5);  //#main_begin5
+    display();  //#main_disp2
+
+    insertAtPosition(15, 3);  //#main_pos
+    display();  //#main_disp3
+
+    deleteByValue(15);  //#main_del
+    display();  //#main_disp4
+
+    cout << "Total nodes: " << countNodes() << endl;  //#main_count
+    cout << "Is 20 in the list? " << (search(20) ? "Yes" : "No") << endl;  //#main_s20
+    cout << "Is 99 in the list? " << (search(99) ? "Yes" : "No") << endl;  //#main_s99
+
+    return 0;
+}`;
+
+/* ---------------- generators ---------------- */
+/* every generator returns {frames, list} where list is the final array of values */
+function headPtrs(arr){return arr.length?[{name:'head',idx:0}]:[{name:'head',idx:-1}];}
+
+function genBegin(list,value,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:headPtrs(arr),newNode:null,removed:-1,vars:[],stats:[0,0],lines:[],msg:''},o));
+  P({msg:`Call ${CD('insertAtBeginning('+value+')')}. The current list is ${arr.length?B(arr.join(' -> ')+' -> NULL'):B('empty')}.`});
+  P({lines:[T('new')],msg:`${CD('Node* newNode = new Node();')} A brand-new node is created on the heap. It is not linked into the list yet.`,
+     newNode:{val:null}});
+  P({lines:[T('data')],msg:`${CD('newNode->data = '+value+';')} Store the value ${K(value)} inside it.`,newNode:{val:value}});
+  P({lines:[T('next')],msg:`${CD('newNode->next = head;')} Point the new node's next at whatever ${B('head')} currently is: ${arr.length?'the node holding '+K(arr[0]):B('NULL, since the list is empty')}.`,
+     newNode:{val:value,points:true}});
+  arr.unshift(value);
+  P({lines:[T('headset')],msg:`${CD('head = newNode;')} Head now points to the new node. The list is ${B(arr.join(' -> ')+' -> NULL')}.`,
+     ptrs:headPtrs(arr),newNode:{val:value,justAttached:0}});
+  return {frames:F,list:arr};
+}
+
+function genEnd(list,value,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];let steps=0;
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[],stats:[0,steps],lines:[],msg:''},o));
+  P({msg:`Call ${CD('insertAtEnd('+value+')')}. The current list is ${arr.length?B(arr.join(' -> ')+' -> NULL'):B('empty')}.`,ptrs:headPtrs(arr)});
+  P({lines:[T('new'),T('data')],msg:`Create a new node on the heap and store ${K(value)} in it: ${CD('newNode->data = '+value)}.`,
+     newNode:{val:value},ptrs:headPtrs(arr)});
+  P({lines:[T('nullnext')],msg:`${CD('newNode->next = nullptr;')} This will be the last node, so its next is NULL for now.`,
+     newNode:{val:value,points:'null'},ptrs:headPtrs(arr)});
+  if(arr.length===0){
+    P({lines:[T('checkEmpty')],msg:`${CD('head == nullptr')}? ${B('Yes')}, the list is empty.`,newNode:{val:value,points:'null'},ptrs:headPtrs(arr)});
+    arr.push(value);
+    P({lines:[T('emptyHead')],msg:`${CD('head = newNode;')} The new node becomes the head. List is now ${B(arr.join(' -> ')+' -> NULL')}.`,
+       ptrs:headPtrs(arr),newNode:{val:value,justAttached:0}});
+    P({lines:[T('emptyRet')],msg:`${CD('return;')} Nothing more to do — we return right away.`,ptrs:headPtrs(arr)});
+    return {frames:F,list:arr};
+  }
+  P({lines:[T('checkEmpty')],msg:`${CD('head == nullptr')}? ${B('No')}, the list already has nodes, so we must walk to the end.`,
+     newNode:{val:value,points:'null'},ptrs:headPtrs(arr)});
+  P({lines:[T('tempHead')],msg:`${CD('Node* temp = head;')} Start a temporary pointer at the front of the list.`,
+     newNode:{val:value,points:'null'},ptrs:[{name:'temp',idx:0}]});
+  let t=0;
+  while(arr[t+1]!==undefined){
+    P({lines:[T('while')],msg:`${CD('temp->next != nullptr')}? ${B('Yes')} — node ${K(arr[t])} still has a next node, so we are not at the end yet.`,
+       newNode:{val:value,points:'null'},ptrs:[{name:'temp',idx:t}]});
+    t++;steps++;
+    P({lines:[T('advance')],msg:`${CD('temp = temp->next;')} Move forward to the node holding ${K(arr[t])}.`,
+       newNode:{val:value,points:'null'},ptrs:[{name:'temp',idx:t}],stats:[0,steps]});
+  }
+  P({lines:[T('while')],msg:`${CD('temp->next != nullptr')}? ${B('No')} — ${K(arr[t])} is the last node. This is where we attach the new node.`,
+     newNode:{val:value,points:'null'},ptrs:[{name:'temp',idx:t}],stats:[0,steps]});
+  const attachAt=arr.length;
+  arr.push(value);
+  P({lines:[T('attach')],msg:`${CD('temp->next = newNode;')} The last node now points to the new node. List is now ${B(arr.join(' -> ')+' -> NULL')}.`,
+     ptrs:[{name:'temp',idx:t},...headPtrs(arr)],newNode:{val:value,justAttached:attachAt},stats:[0,steps]});
+  return {frames:F,list:arr};
+}
+
+function genPos(list,value,position,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];let steps=0;
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[],stats:[0,steps],lines:[],msg:''},o));
+  P({msg:`Call ${CD('insertAtPosition('+value+', '+position+')')}. The current list is ${arr.length?B(arr.join(' -> ')+' -> NULL'):B('empty')}.`,ptrs:headPtrs(arr)});
+  if(position<=1||arr.length===0){
+    P({lines:[T('check')],msg:`${CD('position <= 1 || head == nullptr')}? ${B('Yes')} — position ${position} means the very front, so we simply reuse ${CD('insertAtBeginning')} (its own steps are on the "Insert Beginning" tab).`,ptrs:headPtrs(arr)});
+    P({lines:[T('callBegin')],msg:`Call ${CD('insertAtBeginning('+value+')')}.`,ptrs:headPtrs(arr)});
+    const arr2=arr.slice();arr2.unshift(value);
+    P({lines:[T('callBegin')],msg:`Inside insertAtBeginning, a new node holding ${K(value)} is created and linked in front of the old head. List is now ${B(arr2.join(' -> ')+' -> NULL')}.`,
+       list:arr2,ptrs:headPtrs(arr2),newNode:{val:value,justAttached:0}});
+    P({lines:[T('ret1')],msg:`${CD('return;')} insertAtPosition is done.`,list:arr2,ptrs:headPtrs(arr2)});
+    return {frames:F,list:arr2};
+  }
+  P({lines:[T('check')],msg:`${CD('position <= 1 || head == nullptr')}? ${B('No')} — we need to walk into the list to find the right spot.`,ptrs:headPtrs(arr)});
+  P({lines:[T('new'),T('data')],msg:`Create a new node and store ${K(value)} in it: ${CD('newNode->data = '+value)}.`,
+     newNode:{val:value},ptrs:headPtrs(arr)});
+  P({lines:[T('tempHead')],msg:`${CD('Node* temp = head;')} Start a temporary pointer at the front of the list.`,
+     newNode:{val:value},ptrs:[{name:'temp',idx:0}]});
+  let t=0;
+  for(let i=1;i<position-1&&arr[t+1]!==undefined;i++){
+    P({lines:[T('for')],msg:`${CD('i = '+i)}: is ${i} < position - 1 (${position-1}) and does a next node exist? ${B('Yes')}, so keep moving.`,
+       newNode:{val:value},ptrs:[{name:'temp',idx:t}]});
+    t++;steps++;
+    P({lines:[T('advance')],msg:`${CD('temp = temp->next;')} temp now points to the node holding ${K(arr[t])} (index ${t}).`,
+       newNode:{val:value},ptrs:[{name:'temp',idx:t}],stats:[0,steps]});
+  }
+  P({lines:[T('for')],msg:`The loop stops: temp is now just ${B('before')} where the new node should go, at the node holding ${K(arr[t])}.`,
+     newNode:{val:value},ptrs:[{name:'temp',idx:t}],stats:[0,steps]});
+  P({lines:[T('newnext')],msg:`${CD('newNode->next = temp->next;')} The new node points to whatever used to come after temp: ${arr[t+1]!==undefined?K(arr[t+1]):B('NULL')}.`,
+     newNode:{val:value,points:t+1<arr.length?'listIdx':'null',pointsIdxOld:t+1},ptrs:[{name:'temp',idx:t}],stats:[0,steps]});
+  const insertIdx=t+1;
+  arr.splice(insertIdx,0,value);
+  P({lines:[T('attach')],msg:`${CD('temp->next = newNode;')} temp now points to the new node. List is now ${B(arr.join(' -> ')+' -> NULL')}.`,
+     ptrs:[{name:'temp',idx:t},...headPtrs(arr)],newNode:null,stats:[0,steps],highlightIdx:insertIdx});
+  return {frames:F,list:arr};
+}
+
+function genDel(list,value,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];let steps=0;
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[],stats:[0,steps],out:o.out,lines:[],msg:''},o));
+  const out=[];
+  P({msg:`Call ${CD('deleteByValue('+value+')')}.`,ptrs:headPtrs(arr),out:out.slice()});
+  if(arr.length===0){
+    P({lines:[T('checkEmpty')],msg:`${CD('head == nullptr')}? ${B('Yes')} — the list is empty, so there is nothing to delete.`,ptrs:headPtrs(arr),out:out.slice()});
+    out.push('List is empty!');
+    P({lines:[T('emptyMsg')],msg:`Print ${CD('"List is empty!"')}.`,ptrs:headPtrs(arr),out:out.slice()});
+    P({lines:[T('emptyRet')],msg:`${CD('return;')}`,ptrs:headPtrs(arr),out:out.slice()});
+    return {frames:F,list:arr};
+  }
+  P({lines:[T('checkEmpty')],msg:`${CD('head == nullptr')}? ${B('No')}, the list has nodes.`,ptrs:headPtrs(arr),out:out.slice()});
+  const headMatches=arr[0]===value;
+  P({lines:[T('checkHead')],msg:`${CD('head->data == value')}? Is ${K(arr[0])} equal to ${K(value)}? ${B(headMatches?'Yes':'No')}.`,
+     ptrs:headPtrs(arr),out:out.slice(),removed:headMatches?0:-1});
+  if(headMatches){
+    P({lines:[T('saveHead')],msg:`${CD('Node* temp = head;')} Save the head node in a temporary pointer before we lose track of it.`,
+       ptrs:[{name:'temp',idx:0},{name:'head',idx:0}],out:out.slice(),removed:0});
+    arr.shift();
+    P({lines:[T('advHead')],msg:`${CD('head = head->next;')} Head moves forward one node. ${arr.length?'List is now '+B(arr.join(' -> ')+' -> NULL'):B('The list is now empty.')}`,
+       ptrs:headPtrs(arr).concat([{name:'temp',idx:-2}]),out:out.slice()});
+    P({lines:[T('delHead')],msg:`${CD('delete temp;')} The old head node's memory is freed.`,ptrs:headPtrs(arr),out:out.slice()});
+    P({lines:[T('retHead')],msg:`${CD('return;')} deleteByValue is done.`,ptrs:headPtrs(arr),out:out.slice()});
+    return {frames:F,list:arr};
+  }
+  P({lines:[T('curHead')],msg:`${CD('Node* current = head;')} Start a pointer at the front, so we can look one step ahead of it.`,
+     ptrs:[{name:'current',idx:0}],out:out.slice()});
+  let c=0;
+  while(true){
+    const hasNext=arr[c+1]!==undefined;
+    const nextMatches=hasNext&&arr[c+1]===value;
+    P({lines:[T('while')],msg:hasNext
+        ?`${CD('current->next->data != value')}: is ${K(arr[c+1])} different from ${K(value)}? ${B(nextMatches?'No, found it!':'Yes')}.`
+        :`${CD('current->next != nullptr')}? ${B('No')} — we reached the end without finding ${K(value)}.`,
+       ptrs:[{name:'current',idx:c}],out:out.slice()});
+    if(!hasNext||nextMatches)break;
+    c++;steps++;
+    P({lines:[T('advance')],msg:`${CD('current = current->next;')} current moves forward to ${K(arr[c])}.`,ptrs:[{name:'current',idx:c}],out:out.slice(),stats:[0,steps]});
+  }
+  if(arr[c+1]===value){
+    P({lines:[T('found')],msg:`${CD('current->next != nullptr')}? ${B('Yes')} — current->next is the node to remove: ${K(value)}.`,
+       ptrs:[{name:'current',idx:c}],out:out.slice(),removed:c+1,stats:[0,steps]});
+    P({lines:[T('saveTemp')],msg:`${CD('Node* temp = current->next;')} Save the node we are about to unlink.`,
+       ptrs:[{name:'current',idx:c},{name:'temp',idx:c+1}],out:out.slice(),removed:c+1,stats:[0,steps]});
+    const after=arr[c+2];
+    P({lines:[T('skip')],msg:`${CD('current->next = temp->next;')} current now skips over the deleted node and points ${after!==undefined?'at '+K(after):'at NULL'}.`,
+       ptrs:[{name:'current',idx:c},{name:'temp',idx:c+1}],out:out.slice(),removed:c+1,stats:[0,steps]});
+    arr.splice(c+1,1);
+    P({lines:[T('del')],msg:`${CD('delete temp;')} Its memory is freed. List is now ${B(arr.length?arr.join(' -> ')+' -> NULL':'empty')}.`,
+       ptrs:[{name:'current',idx:c},...headPtrs(arr)],out:out.slice(),stats:[0,steps]});
+  }else{
+    P({lines:[T('found')],msg:`${CD('current->next != nullptr')}? ${B('No')}.`,ptrs:[{name:'current',idx:c}],out:out.slice(),stats:[0,steps]});
+    out.push('Value not found in the list!');
+    P({lines:[T('notfound')],msg:`Print ${CD('"Value not found in the list!"')}.`,ptrs:[{name:'current',idx:c}],out:out.slice(),stats:[0,steps]});
+  }
+  return {frames:F,list:arr};
+}
+
+function genSearch(list,value,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];let cmp=0;
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[],stats:[cmp,0],lines:[],msg:''},o));
+  P({msg:`Call ${CD('search('+value+')')}.`,ptrs:headPtrs(arr)});
+  P({lines:[T('init')],msg:`${CD('Node* temp = head;')} Start at the front of the list.`,ptrs:arr.length?[{name:'temp',idx:0}]:[{name:'temp',idx:-1}]});
+  let t=0;
+  while(true){
+    const inRange=arr[t]!==undefined;
+    P({lines:[T('while')],msg:inRange?`${CD('temp != nullptr')}? ${B('Yes')}, keep looking.`:`${CD('temp != nullptr')}? ${B('No')} — we fell off the end.`,
+       ptrs:[{name:'temp',idx:inRange?t:-1}],stats:[cmp,0]});
+    if(!inRange)break;
+    cmp++;
+    const match=arr[t]===value;
+    P({lines:[T('cmp')],msg:`${CD('temp->data == value')}: is ${K(arr[t])} equal to ${K(value)}? ${B(match?'Yes!':'No')}.`,
+       ptrs:[{name:'temp',idx:t}],stats:[cmp,0],cmpIdx:t,foundIdx:match?t:-1});
+    if(match){
+      P({lines:[T('found')],msg:`${CD('return true;')} Found ${K(value)}! search() reports ${B('Yes')}.`,ptrs:[{name:'temp',idx:t}],stats:[cmp,0],foundIdx:t});
+      return {frames:F,list:arr,found:true};
+    }
+    P({lines:[T('advance')],msg:`${CD('temp = temp->next;')} Move to the next node.`,ptrs:[{name:'temp',idx:t}],stats:[cmp,0]});
+    t++;
+  }
+  P({lines:[T('notfound')],msg:`${CD('return false;')} We reached the end. search() reports ${B('No')} — ${K(value)} is not in the list.`,ptrs:[{name:'temp',idx:-1}],stats:[cmp,0]});
+  return {frames:F,list:arr,found:false};
+}
+
+function genCount(list,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];let count=0;
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[['count',count]],stats:[0,0],lines:[],msg:''},o));
+  P({lines:[T('init')],msg:`Call ${CD('countNodes()')}. ${CD('int count = 0;')}`,ptrs:headPtrs(arr)});
+  P({lines:[T('temp')],msg:`${CD('Node* temp = head;')} Start at the front.`,ptrs:arr.length?[{name:'temp',idx:0}]:[{name:'temp',idx:-1}]});
+  let t=0;
+  while(arr[t]!==undefined){
+    count++;
+    P({lines:[T('inc')],msg:`${CD('count++;')} count is now ${B(count)}.`,ptrs:[{name:'temp',idx:t}],vars:[['count',count]]});
+    P({lines:[T('advance')],msg:`${CD('temp = temp->next;')} Move to the next node.`,ptrs:[{name:'temp',idx:t}],vars:[['count',count]]});
+    t++;
+    P({lines:[T('while')],msg:arr[t]!==undefined?`${CD('temp != nullptr')}? ${B('Yes')}, keep counting.`:`${CD('temp != nullptr')}? ${B('No')} — done counting.`,
+       ptrs:[{name:'temp',idx:arr[t]!==undefined?t:-1}],vars:[['count',count]]});
+  }
+  P({lines:[T('return')],msg:`${CD('return count;')} There are ${B(count)} node${count===1?'':'s'} in the list.`,ptrs:[{name:'temp',idx:-1}],vars:[['count',count]]});
+  return {frames:F,list:arr,count};
+}
+
+function genDisplay(list,pfx){
+  pfx=pfx||'';const T=t=>pfx+t;
+  const arr=list.slice(),F=[];
+  const P=o=>F.push(Object.assign({list:arr.slice(),ptrs:[],newNode:null,removed:-1,vars:[],stats:[0,0],lines:[],msg:''},o));
+  if(arr.length===0){
+    P({lines:[T('check')],msg:`Call ${CD('display()')}. ${CD('head == nullptr')}? ${B('Yes')}.`,ptrs:headPtrs(arr),out:['List is empty!']});
+    return {frames:F,list:arr,out:['List is empty!']};
+  }
+  P({lines:[T('check')],msg:`Call ${CD('display()')}. ${CD('head == nullptr')}? ${B('No')}.`,ptrs:headPtrs(arr),out:[]});
+  P({lines:[T('temp')],msg:`${CD('Node* temp = head;')} Start at the front.`,ptrs:[{name:'temp',idx:0}],out:[]});
+  let printed='';
+  P({lines:[T('lead')],msg:`Print ${CD('"List: "')}.`,ptrs:[{name:'temp',idx:0}],out:[]});
+  let t=0;
+  while(arr[t]!==undefined){
+    printed+=(t>0?' -> ':'')+arr[t];
+    P({lines:[T('print')],msg:`Print ${K(arr[t])}. So far: ${B('List: '+printed)}`,ptrs:[{name:'temp',idx:t}],out:[]});
+    if(arr[t+1]!==undefined) P({lines:[T('arrow')],msg:`There is a next node, so print ${CD('" -> "')}.`,ptrs:[{name:'temp',idx:t}],out:[]});
+    P({lines:[T('advance')],msg:`${CD('temp = temp->next;')} Move to the next node.`,ptrs:[{name:'temp',idx:t}],out:[]});
+    t++;
+  }
+  const line='List: '+arr.join(' -> ')+' -> NULL';
+  P({lines:[T('end')],msg:`Print ${CD('" -> NULL"')}. Full line: ${B(line)}`,ptrs:[{name:'temp',idx:-1}],out:[line]});
+  return {frames:F,list:arr,out:[line]};
+}
+
+/* full main() demo, replaying the manual exactly */
+function genFull(){
+  const F=[],out=[];let list=[];
+  const push=r=>{r.frames.forEach(f=>{F.push(Object.assign({},f,{out:(f.out||out.slice())}));});};
+  const call=(msg,tag)=>F.push({list:list.slice(),ptrs:headPtrs(list),newNode:null,removed:-1,vars:[],stats:[0,0],lines:[tag],msg,out:out.slice()});
+
+  call(`main() begins. First it builds the list with three calls to ${CD('insertAtEnd')}.`,'main_end10');
+  let r=genEnd(list,10,'e_');list=r.list;push(r);
+  call(`Call ${CD('insertAtEnd(20)')}.`,'main_end20');
+  r=genEnd(list,20,'e_');list=r.list;push(r);
+  call(`Call ${CD('insertAtEnd(30)')}.`,'main_end30');
+  r=genEnd(list,30,'e_');list=r.list;push(r);
+
+  call(`Call ${CD('display()')}.`,'main_disp1');
+  r=genDisplay(list,'disp_');push(r);out.push(r.out[0]);
+
+  call(`Call ${CD('insertAtBeginning(5)')}.`,'main_begin5');
+  r=genBegin(list,5,'b_');list=r.list;push(r);
+  call(`Call ${CD('display()')}.`,'main_disp2');
+  r=genDisplay(list,'disp_');push(r);out.push(r.out[0]);
+
+  call(`Call ${CD('insertAtPosition(15, 3)')}.`,'main_pos');
+  r=genPos(list,15,3,'p_');list=r.list;push(r);
+  call(`Call ${CD('display()')}.`,'main_disp3');
+  r=genDisplay(list,'disp_');push(r);out.push(r.out[0]);
+
+  call(`Call ${CD('deleteByValue(15)')}.`,'main_del');
+  r=genDel(list,15,'d_');list=r.list;push(r);
+  call(`Call ${CD('display()')}.`,'main_disp4');
+  r=genDisplay(list,'disp_');push(r);out.push(r.out[0]);
+
+  call(`Call ${CD('countNodes()')} and print the total.`,'main_count');
+  r=genCount(list,'c_');push(r);
+  out.push('Total nodes: '+r.count);
+  F.push({list:list.slice(),ptrs:headPtrs(list),newNode:null,removed:-1,vars:[],stats:[0,0],lines:['main_count'],
+    msg:`Print ${B('Total nodes: '+r.count)}.`,out:out.slice()});
+
+  call(`Call ${CD('search(20)')}.`,'main_s20');
+  r=genSearch(list,20,'s_');push(r);
+  out.push('Is 20 in the list? '+(r.found?'Yes':'No'));
+  F.push({list:list.slice(),ptrs:headPtrs(list),newNode:null,removed:-1,vars:[],stats:[0,0],lines:['main_s20'],
+    msg:`Print ${B('Is 20 in the list? '+(r.found?'Yes':'No'))}.`,out:out.slice()});
+
+  call(`Call ${CD('search(99)')}.`,'main_s99');
+  r=genSearch(list,99,'s_');push(r);
+  out.push('Is 99 in the list? '+(r.found?'Yes':'No'));
+  F.push({list:list.slice(),ptrs:headPtrs(list),newNode:null,removed:-1,vars:[],stats:[0,0],lines:['main_s99'],
+    msg:`Print ${B('Is 99 in the list? '+(r.found?'Yes':'No'))}. main() returns 0 — the program is finished.`,out:out.slice()});
+  return {frames:F,list};
+}
+
+/* ---------------- tabs ---------------- */
+const TABS={
+  begin:{lab:1,name:'Insert Beginning',note:'insertAtBeginning() — O(1), no traversal needed',
+    param:[{k:'value',label:'Value to insert',def:5}],
+    gen:p=>genBegin(p.list,p.value)},
+  end:{lab:2,name:'Insert End',note:'insertAtEnd() — O(n), must walk to the last node',
+    param:[{k:'value',label:'Value to insert',def:40}],
+    gen:p=>genEnd(p.list,p.value)},
+  pos:{lab:3,name:'Insert Position',note:'insertAtPosition() — 1-based position',
+    param:[{k:'value',label:'Value to insert',def:15},{k:'position',label:'Position',def:3}],
+    gen:p=>genPos(p.list,p.value,p.position)},
+  del:{lab:4,name:'Delete Value',note:'deleteByValue() — removes the first matching node',
+    param:[{k:'value',label:'Value to delete',def:20}],
+    gen:p=>genDel(p.list,p.value)},
+  search:{lab:5,name:'Search',note:'search() — true/false, one comparison per node',
+    param:[{k:'value',label:'Value to search',def:20}],
+    gen:p=>genSearch(p.list,p.value)},
+  full:{lab:6,name:'Full Program',note:'main() — builds, displays, inserts, deletes, counts and searches, exactly as in the manual',
+    param:[],fixed:true,gen:()=>genFull()}
+};
+Object.entries(TABS).forEach(([k,t])=>{t.code=parseCode(CODE[k]);});
+
+const SPEEDS=[2600,1600,800];
+const S_={tab:'begin',list:[10,20,30],value:5,position:3,frames:[],idx:0,mode:'full',playing:false,timer:null,predict:false,painted:null};
+
+const $=s=>document.querySelector(s);
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function syn(line){
+  let code=line,com='';const ci=line.indexOf('//');
+  if(ci>=0){code=line.slice(0,ci);com=line.slice(ci);}
+  let h=esc(code).replace(/"(?:[^"\\]|\\.)*"/g,m=>`<span class="st">${m}</span>`)
+    .replace(/\b(int|void|bool|struct)\b/g,'<span class="ty">$1</span>')
+    .replace(/\b(for|while|if|else|return|cout|endl|new|delete|nullptr|true|false)\b/g,'<span class="kw">$1</span>')
+    .replace(/(?<![\w">])(\d+)(?![\w"<])/g,'<span class="nu">$1</span>');
+  if(com)h+=`<span class="cm">${esc(com)}</span>`;
+  return h;
+}
+
+let lineEls=[];
+function drawCode(){
+  const A=TABS[S_.tab];
+  $('#codeHead').textContent=A.note;
+  const box=$('#code');box.innerHTML='';box.scrollTop=0;lineEls=[];
+  A.code.lines.forEach((t,i)=>{const d=el('div','ln',`<span class="no">${i+1}</span><span class="tx">${syn(t)||' '}</span>`);box.appendChild(d);lineEls.push(d);});
+}
+function showLines(ids){
+  const A=TABS[S_.tab],on=new Set();
+  (ids||[]).forEach(id=>{const l=A.code.ids[id];if(l)l.forEach(i=>on.add(i));});
+  lineEls.forEach((e,i)=>e.classList.toggle('on',on.has(i)));
+  if(on.size){
+    const first=Math.min(...on),e=lineEls[first],box=$('#code');
+    const top=e.offsetTop,h=e.offsetHeight,vis0=box.scrollTop,vis1=vis0+box.clientHeight;
+    const last=lineEls[Math.max(...on)],bottom=last.offsetTop+last.offsetHeight;
+    if(top<vis0+20||bottom>vis1-20)box.scrollTop=Math.max(0,top-box.clientHeight*.3);
+  }
+}
+
+/* ---------------- painting a linked-list frame ---------------- */
+function nodeArrow(){return '<div class="arrow">&#8594;</div>';}
+function paint(f){
+  const prev=S_.painted;
+  // pointer map: idx(number)->names[], -1 => NULL box, 'new' => floating card
+  const map={};
+  (f.ptrs||[]).forEach(p=>{(map[p.idx]=map[p.idx]||[]).push(p.name);});
+
+  // floating new-node card
+  const nc=$('#newCard');
+  if(f.newNode){
+    const nn=f.newNode;
+    const tags=(map['new']||[]).map(n=>`<span class="pt">${n}</span>`).join('');
+    let ptDesc='';
+    if(nn.points==='null') ptDesc=' &#8594; <span class="nb2">nullptr</span>';
+    else if(nn.points) ptDesc=' &#8594; '+(f.list.length&&f.list[1]!==undefined?'old head':'nullptr');
+    nc.innerHTML=`<div class="newCard"><span class="lbl">newNode (on the heap, not linked yet)</span>
+      <div class="node new"><div class="ptrTags">${tags}</div><div class="nbox"><span class="v">${nn.val==null?'':nn.val}</span><span class="nx">${nn.points?'&#8226;':''}</span></div></div>
+      ${nn.points?`<span class="note">next ${ptDesc}</span>`:''}</div>`;
+  } else nc.innerHTML='';
+
+  // main row
+  const row=$('#llrow');
+  if(!f.list.length){
+    row.innerHTML='<div class="emptyNote">The list is empty. head points directly to NULL.</div>'+
+      `<div class="nullbox"><div class="ptrTags">${(map[-1]||[]).map(n=>`<span class="pt${n==='head'?' head':''}">${n}</span>`).join('')}</div><div class="nb">NULL</div></div>`;
+  } else {
+    let html='';
+    f.list.forEach((v,i)=>{
+      let cls='node';
+      if(f.highlightIdx===i)cls+=' new';
+      if(f.cmpIdx===i)cls+=' cmp';
+      if(f.foundIdx===i)cls+=' found';
+      if(f.removed===i)cls+=' removed';
+      const tags=(map[i]||[]).map(n=>`<span class="pt${n==='head'?' head':''}">${n}</span>`).join('');
+      html+=`<div class="${cls}"><div class="ptrTags">${tags}</div><div class="nbox"><span class="v">${v}</span><span class="nx">&#8226;</span></div>${f.removed===i?'<div class="nlbl">deleted</div>':''}</div>`;
+      html+=nodeArrow();
+    });
+    const nullTags=(map[-1]||[]).map(n=>`<span class="pt${n==='head'?' head':''}">${n}</span>`).join('');
+    html+=`<div class="nullbox"><div class="ptrTags">${nullTags}</div><div class="nb">NULL</div></div>`;
+    row.innerHTML=html;
+  }
+
+  // vars
+  const pv={};if(prev)(prev.vars||[]).forEach(([k,v])=>pv[k]=v);
+  $('#vars').innerHTML=(f.vars||[]).map(([k,v])=>`<span class="var${prev&&pv[k]!==v?' chg':''}"><b>${k}</b> = ${v}</span>`).join('');
+  const A=TABS[S_.tab];
+  $('#stats').innerHTML=`<span class="stat">Comparisons <b>${f.stats[0]}</b></span><span class="stat">Pointer moves <b>${f.stats[1]}</b></span>`;
+
+  // console
+  const con=$('#console'),pl=prev?(prev.out||[]).length:0,fo=f.out||(prev?prev.out:[])||[];
+  con.innerHTML=fo.map((l,t)=>`<div${t>=pl&&t===fo.length-1&&fo.length>pl&&prev?' class="new"':''}>${esc(l)}</div>`).join('');
+  con.scrollTop=con.scrollHeight;
+  S_.painted=f;
+}
+
+function render(){
+  const f=S_.frames[S_.idx];
+  const ask=S_.predict&&S_.mode==='ask'&&S_.idx>0&&f.lines.length>0;
+  const vf=ask?S_.frames[S_.idx-1]:f;
+  showLines(f.lines);
+  const say=$('#say');
+  say.classList.toggle('ask',ask);
+  say.innerHTML='<div>'+(ask?`${B('Look at the highlighted line.')} What will it do to the list and the variables? Say your guess, then press ${B('Next step')} to check.`:f.msg)+'</div>';
+  paint(vf);
+  const last=S_.frames.length-1;
+  $('#scrub').max=last;$('#scrub').value=S_.idx;
+  $('#stepinfo').textContent='Step '+(S_.idx+1)+' of '+(last+1);
+  $('#back').disabled=S_.idx===0;
+  const atEnd=S_.idx===last&&!(S_.predict&&S_.mode==='ask');
+  $('#next').disabled=atEnd;
+  $('#play').disabled=S_.predict;
+  $('#play').textContent=S_.playing?'Pause':(atEnd?'Replay':'Play');
+}
+
+function next(){
+  const last=S_.frames.length-1;
+  if(S_.predict){
+    if(S_.mode==='ask'){S_.mode='full';}
+    else if(S_.idx<last){S_.idx++;S_.mode=S_.frames[S_.idx].lines.length?'ask':'full';}
+  }else if(S_.idx<last){S_.idx++;}
+  render();
+}
+function back(){if(S_.idx>0){S_.idx--;S_.mode='full';}render();}
+function stop(){S_.playing=false;clearTimeout(S_.timer);}
+function tick(){
+  if(!S_.playing)return;
+  if(S_.idx>=S_.frames.length-1){stop();render();return;}
+  S_.idx++;S_.mode='full';render();
+  S_.timer=setTimeout(tick,SPEEDS[+$('#speed').value]);
+}
+function togglePlay(){
+  if(S_.predict)return;
+  if(S_.playing){stop();render();return;}
+  if(S_.idx>=S_.frames.length-1)S_.idx=0;
+  S_.playing=true;render();
+  S_.timer=setTimeout(tick,SPEEDS[+$('#speed').value]);
+}
+function restart(){stop();S_.idx=0;S_.mode='full';render();}
+
+/* ---------------- setup / regen ---------------- */
+function parseList(str){
+  const parts=str.trim().split(/[\s,]+/).filter(Boolean);
+  const nums=parts.map(p=>/^-?\d{1,4}$/.test(p)?parseInt(p,10):NaN);
+  if(nums.length>10||nums.some(Number.isNaN))return null;
+  return nums;
+}
+function buildParams(){
+  const A=TABS[S_.tab],wrap=$('#paramWrap');wrap.innerHTML='';
+  $('#fixedNote').hidden=!A.fixed;
+  $('#listIn').disabled=!!A.fixed;$('#rand').disabled=!!A.fixed;
+  A.param.forEach(p=>{
+    const lab=el('span','lbl',p.label);wrap.appendChild(lab);
+    const inp=el('input','pnum');inp.type='text';inp.inputMode='numeric';inp.id='p_'+p.k;
+    inp.value=S_[p.k]!=null?S_[p.k]:p.def;
+    wrap.appendChild(inp);
+  });
+}
+function readParams(){
+  const A=TABS[S_.tab],out={};
+  A.param.forEach(p=>{
+    const v=parseInt($('#p_'+p.k).value,10);
+    out[p.k]=Number.isNaN(v)?p.def:v;
+    S_[p.k]=out[p.k];
+  });
+  return out;
+}
+function regen(){
+  const A=TABS[S_.tab];
+  let list=S_.list;
+  if(!A.fixed){
+    const nums=parseList($('#listIn').value);
+    if(nums===null){$('#err').textContent='Type up to 10 whole numbers, separated by spaces.';return;}
+    $('#err').textContent='';S_.list=nums;list=nums;
+  }
+  const params=A.fixed?{}:Object.assign({list},readParams());
+  const g=A.gen(params);
+  S_.frames=g.frames;S_.idx=0;S_.mode='full';
+  drawCode();render();
+}
+function setTab(key){
+  stop();S_.tab=key;
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.k===key));
+  document.title='Linked List: '+TABS[key].name+' dry run';
+  buildParams();
+  regen();
+}
+
+Object.entries(TABS).forEach(([k,A])=>{
+  const b=el('button','tab',`<span class="n">${A.lab}</span>${A.name}`);
+  b.dataset.k=k;b.setAttribute('role','tab');b.setAttribute('aria-selected','false');
+  b.onclick=()=>setTab(k);$('#tabs').appendChild(b);
+});
+$('#listIn').value='10 20 30';
+$('#run').onclick=()=>{stop();regen();};
+$('#listIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.stopPropagation();regen();}});
+$('#rand').onclick=()=>{
+  const n=3+Math.floor(Math.random()*4),set=[];
+  for(let i=0;i<n;i++)set.push(1+Math.floor(Math.random()*90));
+  $('#listIn').value=set.join(' ');stop();regen();
+};
+$('#next').onclick=()=>{stop();next();};
+$('#back').onclick=()=>{stop();back();};
+$('#play').onclick=togglePlay;
+$('#restart').onclick=restart;
+$('#scrub').oninput=e=>{stop();S_.idx=+e.target.value;S_.mode='full';render();};
+$('#predict').onchange=e=>{stop();S_.predict=e.target.checked;S_.mode='full';render();};
+$('#speed').onchange=()=>{if(S_.playing){clearTimeout(S_.timer);S_.timer=setTimeout(tick,SPEEDS[+$('#speed').value]);}};
+let fsz=100;
+$('#bigger').onclick=()=>{fsz=Math.min(140,fsz+10);document.documentElement.style.fontSize=fsz+'%';};
+$('#smaller').onclick=()=>{fsz=Math.max(80,fsz-10);document.documentElement.style.fontSize=fsz+'%';};
+$('#theme').onclick=()=>{
+  const r=document.documentElement,cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  r.dataset.theme=cur==='dark'?'light':'dark';
+};
+document.addEventListener('keydown',e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;
+  if(e.key==='ArrowRight'){e.preventDefault();stop();next();}
+  else if(e.key==='ArrowLeft'){e.preventDefault();stop();back();}
+  else if(e.key===' '&&!/^(BUTTON)$/.test(e.target.tagName)){e.preventDefault();togglePlay();}
+  else if(e.key==='Home'){e.preventDefault();restart();}
+});
+
+buildParams();
+setTab('begin');
+</script>
+</body>
+</html>
